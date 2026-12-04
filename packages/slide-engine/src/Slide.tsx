@@ -3,14 +3,14 @@ import { SpeakerNote } from "./SpeakerNote";
 import { LoopMark } from "./components/LoopMark";
 import { Tag } from "./components/Tag";
 
-export type SlideLayout = "statement" | "wide" | "title";
+export type SlideLayout = "statement" | "wide" | "title" | "canvas";
 
 export interface SlideProps {
   title: string;
   /** Keep the title for the outline, tab title, and screen readers, but don't draw it. */
   hideTitle?: boolean;
   kicker?: string;
-  /** `statement` (default): giant title, narrow body. `wide`: compact title so a diagram or code excerpt can be the argument. `title`: Swiss poster — flush top-left, stacked display type, body fills the rest. */
+  /** `statement` (default): giant title, narrow body. `wide`: compact title so a diagram or code excerpt can be the argument. `title`: Swiss poster — flush top-left, stacked display type, body fills the rest. `canvas`: no padding or visible title; the body owns the whole stage (decks with their own absolute layout). */
   layout?: SlideLayout;
   className?: string;
   children?: ReactNode;
@@ -25,6 +25,15 @@ export function Slide({ title, hideTitle, kicker, layout = "statement", classNam
   const mark = all.find((child) => isValidElement(child) && child.type === LoopMark);
   const wide = layout === "wide";
   const titlePage = layout === "title";
+  if (layout === "canvas") {
+    return (
+      <section className={["relative h-full w-full overflow-hidden", className].filter(Boolean).join(" ")} data-title={title}>
+        <h1 className="sr-only">{title}</h1>
+        {body}
+        {mark}
+      </section>
+    );
+  }
   return (
     <section
       className={[

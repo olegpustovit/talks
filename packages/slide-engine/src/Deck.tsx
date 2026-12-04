@@ -88,6 +88,14 @@ export interface DeckProps {
   canvas?: StageSize;
   /** Talk-specific specimens shown in the design-system sheet (D). */
   designSystem?: ReactNode;
+  /**
+   * `fade` (default): slides cross-fade and rise 8 px. `cut`: hard cut, inactive
+   * slides are not rendered (display: none) — for decks whose slides animate their
+   * own entrance and hand off positions between consecutive slides.
+   */
+  transition?: "fade" | "cut";
+  /** Draw the slide counter and progress bar on the stage. Default true. */
+  chrome?: boolean;
   children: ReactNode;
 }
 
@@ -95,7 +103,7 @@ export interface DeckProps {
 // registrations are known up front — the progress bar and the "does this
 // slide have more substeps" checks in useDeckNavigation depend on that.
 // Framer Motion animates between them by opacity/position, not mount/unmount.
-export function Deck({ title, theme = defaultTheme, canvas = DEFAULT_CANVAS, designSystem, children }: DeckProps) {
+export function Deck({ title, theme = defaultTheme, canvas = DEFAULT_CANVAS, designSystem, transition = "fade", chrome = true, children }: DeckProps) {
   const slides = Children.toArray(children) as ReactElement[];
   const preview = useContext(DeckPreviewContext);
   const nav = useDeckNavigation(slides.length, preview);
@@ -180,6 +188,13 @@ export function Deck({ title, theme = defaultTheme, canvas = DEFAULT_CANVAS, des
                 const isActive = i === nav.index;
                 // A full-bleed slide (an image edge to edge) doesn't slide in: the 8 px offset would show a strip.
                 const flush = (slide.props as { fullBleed?: boolean }).fullBleed === true;
+                if (transition === "cut") {
+                  return (
+                    <div key={i} className="absolute inset-0" style={{ display: isActive ? undefined : "none" }} aria-hidden={!isActive}>
+                      <SlideIndexContext.Provider value={i}>{slide}</SlideIndexContext.Provider>
+                    </div>
+                  );
+                }
                 return (
                   <motion.div
                     key={i}
@@ -196,10 +211,10 @@ export function Deck({ title, theme = defaultTheme, canvas = DEFAULT_CANVAS, des
               })}
             </div>
             {nav.gridVisible && <GridOverlay />}
-            {!preview && (
+            {!preview && <RemotePointerLayer pointer={pointer} />}
+            {!preview && chrome && (
               <>
                 <SlideCounter index={nav.index} count={slides.length} />
-                <RemotePointerLayer pointer={pointer} />
                 <ProgressBar
                   index={nav.index}
                   count={slides.length}
@@ -213,7 +228,7 @@ export function Deck({ title, theme = defaultTheme, canvas = DEFAULT_CANVAS, des
           <SlideOutlinePanel visible={nav.outlineVisible} titles={slideTitles} activeIndex={nav.index} onSelect={selectSlide} />
           {/* Specimens see the active slide's index, so animated ones run like they do on stage. */}
           <SlideIndexContext.Provider value={nav.index}>
-            <DesignSystemPanel visible={nav.designVisible} onClose={nav.toggleDesign}>{designSystem}</DesignSystemPanel>
+            <DesignSystemPanel visible={nav.designVisible} sample={title} onClose={nav.toggleDesign}>{designSystem}</DesignSystemPanel>
           </SlideIndexContext.Provider>
         </div>
       </DeckContext.Provider>

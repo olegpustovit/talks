@@ -4,6 +4,8 @@ import "./DesignSystemPanel.css";
 
 export interface DesignSystemPanelProps {
   visible: boolean;
+  /** Sample text for the type specimens: the talk's title. */
+  sample?: string;
   onClose: () => void;
   /** The talk's own specimens: type scale and components, as <DesignSection>s. */
   children?: ReactNode;
@@ -16,7 +18,7 @@ const WEIGHTS = [300, 400, 500, 700];
  * theme, so what you see here is what the slides use. A talk adds its type
  * scale and components through `<Deck designSystem={...}>`.
  */
-export function DesignSystemPanel({ visible, onClose, children }: DesignSystemPanelProps) {
+export function DesignSystemPanel({ visible, sample = "Running Ruby apps on AWS Lambda", onClose, children }: DesignSystemPanelProps) {
   const theme = useTheme();
   if (!visible) return null;
   const colors = [
@@ -54,7 +56,7 @@ export function DesignSystemPanel({ visible, onClose, children }: DesignSystemPa
             <code>--font-sans</code>
             {WEIGHTS.map((w) => (
               <p key={w} style={{ fontWeight: w }}>
-                <span>{w}</span>Running Ruby apps on AWS Lambda
+                <span>{w}</span>{sample}
               </p>
             ))}
           </div>

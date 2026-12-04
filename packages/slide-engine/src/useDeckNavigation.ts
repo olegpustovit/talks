@@ -136,9 +136,13 @@ export function useDeckNavigation(count: number, preview?: DeckPreview | null): 
   const toggleOutline = useCallback(() => setOutlineVisible((v) => !v), []);
   const toggleDesign = useCallback(() => setDesignVisible((v) => !v), []);
 
+  // Replace, don't push: one history entry per deck, so Back leaves the talk
+  // (to the index or the previous talk) instead of stepping through slides.
+  // Keep history.state, which React Router uses to track its own entries.
   useEffect(() => {
     if (preview) return;
-    window.location.hash = String(index + 1);
+    const hash = `#${index + 1}`;
+    if (window.location.hash !== hash) window.history.replaceState(window.history.state, "", hash);
   }, [index, preview]);
 
   useEffect(() => {
