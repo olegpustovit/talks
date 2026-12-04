@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { App as RubyOnLambda } from "./ruby-on-lambda/App";
 import { App as TemporalPythonDurableExecution } from "./temporal-python-durable-execution/App";
+import { App as RebuildTheSoftwareStack } from "./rebuild-the-software-stack/App";
 
 export type TalkEntry = {
   slug: string;
@@ -12,6 +13,14 @@ export type TalkEntry = {
 
 /** Talks listed on the site index. Add a row here when scaffolding a new deck. */
 export const talks: TalkEntry[] = [
+  {
+    slug: "rebuild-the-software-stack",
+    title: "What if we rebuilt the software stack?",
+    event: "DevFest 2026",
+    summary:
+      "A year of building with coding agents: a GPU Lisp compiler, an overnight OCaml-to-Rust port, AppKit in TypeScript. If implementation stops being the hard part, which inherited layers are still worth their cost?",
+    component: RebuildTheSoftwareStack,
+  },
   {
     slug: "ruby-on-lambda",
     title: "Running Ruby apps on AWS Lambda",
