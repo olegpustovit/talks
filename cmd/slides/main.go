@@ -55,7 +55,21 @@ func run() error {
 		control.ServeWS(r.Context(), conn)
 	})
 	var spaHandler http.Handler = web.SPA(dist)
-	if password != "" {
+	if clientID := os.Getenv("ID_CLIENT_ID"); clientID != "" {
+		auth, err := web.NewIDAuth(context.Background(), log, web.IDConfig{
+			Issuer:       envOr("ID_ISSUER", "https://id.microapps.space"),
+			ClientID:     clientID,
+			ClientSecret: os.Getenv("ID_CLIENT_SECRET"),
+			PublicURL:    os.Getenv("PUBLIC_URL"),
+			DataDir:      os.Getenv("SLIDES_DATA_DIR"),
+		})
+		if err != nil {
+			return err
+		}
+		auth.Routes(mux)
+		spaHandler = auth.Require(dist, spaHandler)
+		log.Info("microapps id sign-in enabled", "exempt", "/remote and static assets")
+	} else if password != "" {
 		spaHandler = web.RequireAuth(dist, password, spaHandler)
 		log.Info("password gate enabled", "exempt", "/remote")
 	}

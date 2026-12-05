@@ -35,6 +35,7 @@ func TestRequireAuth(t *testing.T) {
 		{"remote sub-path needs no password", "/remote/", "", "", false, http.StatusOK},
 		{"static asset needs no password", "/assets/index-abc.js", "", "", false, http.StatusOK},
 		{"home is gated without credentials", "/", "", "", false, http.StatusUnauthorized},
+		{"index.html is gated without credentials", "/index.html", "", "", false, http.StatusUnauthorized},
 		{"talk route is gated without credentials", "/t/some-talk", "", "", false, http.StatusUnauthorized},
 		{"home is gated with wrong password", "/", "", "wrong", true, http.StatusUnauthorized},
 		{"home succeeds with correct password", "/", "", "test-only-password", true, http.StatusOK},

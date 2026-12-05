@@ -18,22 +18,12 @@ build-linux: embed
 	mkdir -p bin
 	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o bin/slides-linux-arm64 ./cmd/slides
 
-# Every deploy removes and recreates the smdctl service rather than reusing
-# a running one: `smdctl start` on an existing service does NOT re-read
-# smdctl.yml, so a changed environment/restart-policy/etc. would silently
-# keep running under the old config. These run as plain `ssh host '...'`
-# (fish, oracle-vm's login shell, executes the string) rather than
-# `ssh host bash -c '...'`: a non-login bash -c has no PATH set up (fish's
-# login config, not bash's, puts /usr/local/bin on it there), so smdctl
-# can't be found. The command chains below use only `;`/`&&`, since fish
-# parses a bare `(...)` as its own command substitution and rejects it.
-# The service is stopped BEFORE scp: overwriting a running binary in place
-# fails with ETXTBSY (text file busy), since scp writes into the existing
-# file rather than replacing it atomically.
+# oracle-vm runs the Go server as the Aquifer app `slides`
+# (slides.microapps.space). aq health-checks the new release and rolls back on
+# failure. Settings live in Aquifer's vault: `aq secret set slides NAME`.
+SHA := $(shell git rev-parse --short HEAD)
 deploy: build-linux
-	test -f smdctl.local.yml # Copy smdctl.yml and set the private runtime password first.
-	ssh oracle-vm 'smdctl stop slides; mkdir -p ~/projects/talks/bin'
-	scp bin/slides-linux-arm64 oracle-vm:~/projects/talks/bin/slides
-	scp smdctl.local.yml oracle-vm:~/projects/talks/smdctl.yml
-	ssh oracle-vm 'chmod +x ~/projects/talks/bin/slides && smdctl rm -f slides; cd ~/projects/talks && smdctl run -f smdctl.yml'
-	ssh oracle-vm 'smdctl status slides'
+	test -z "$$(git status --porcelain)" # Deploy only committed code.
+	scp bin/slides-linux-arm64 oracle-vm:/tmp/slides-$(SHA)
+	ssh oracle-vm aq deploy slides /tmp/slides-$(SHA); status=$$?; ssh oracle-vm unlink /tmp/slides-$(SHA); exit $$status
+	ssh oracle-vm aq status slides
