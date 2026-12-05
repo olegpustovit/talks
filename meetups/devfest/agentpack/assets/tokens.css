@@ -1,0 +1,39 @@
+/* agentpack deck tokens. The only values slides use; ds.html documents them. */
+:root {
+  color-scheme: light;
+
+  /* Colour: paper, ink, two greys, one accent for the one thing that matters on a slide */
+  --paper: #e9e8e4;
+  --ink: #121212;
+  --grey-1: #4e4d49;
+  --grey-2: #aeaca5;
+  --accent: #e8561b;
+
+  /* Type: system Helvetica, weights 400 and 700. Stage px; ×1.2 on a 1080p projector (≈ 12/14/22/36/64/144) */
+  --font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --t1: 10px;   /* meta */
+  --t2: 14px;   /* legend, notes */
+  --t3: 20px;   /* lead, labels */
+  --t4: 30px;   /* marks, address */
+  --t5: 54px;   /* headline */
+  --t6: 128px;  /* section numeral, name, count */
+
+  /* Space: 8 px base */
+  --s1: 8px;
+  --s2: 16px;
+  --s3: 24px;
+  --s6: 48px;
+  --m: 64px;    /* page margin of the 12-column grid: 1440 = 64 + 12 × 87.33 + 11 × 24 + 64 */
+
+  /* Stroke */
+  --w1: .75px;
+  --w2: 1px;
+  --w3: 1.5px;
+  --dash: 4 4;
+
+  /* Content box: drawings sit between the subline (320) and this baseline; the legend starts at 784 */
+  --base: 720px;
+
+  --ease: cubic-bezier(.16, 1, .3, 1);
+}

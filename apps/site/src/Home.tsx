@@ -32,22 +32,28 @@ export function Home() {
         </header>
 
         <ul className="flex flex-col gap-6">
-          {talks.map((talk) => (
-            <li key={talk.slug}>
-              <Link
-                to={`/t/${talk.slug}`}
-                className="group flex flex-col gap-2 border-b border-border/40 pb-6 no-underline transition-colors hover:border-border"
-              >
-                {talk.event ? (
-                  <span className="text-sm text-muted">{talk.event}</span>
-                ) : null}
+          {talks.map((talk) => {
+            const body = (
+              <>
+                {talk.event ? <span className="text-sm text-muted">{talk.event}</span> : null}
                 <span className="text-2xl font-semibold tracking-tight text-fg group-hover:text-accent">
                   {talk.title}
                 </span>
                 <span className="text-base text-muted">{talk.summary}</span>
-              </Link>
-            </li>
-          ))}
+              </>
+            );
+            const className =
+              "group flex flex-col gap-2 border-b border-border/40 pb-6 no-underline transition-colors hover:border-border";
+            return (
+              <li key={talk.slug}>
+                {talk.href ? (
+                  <a href={talk.href} className={className}>{body}</a>
+                ) : (
+                  <Link to={`/t/${talk.slug}`} className={className}>{body}</Link>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </main>
     </div>

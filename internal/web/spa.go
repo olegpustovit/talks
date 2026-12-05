@@ -19,15 +19,22 @@ func DistFS() (fs.FS, error) {
 func SPA(root fs.FS) http.Handler {
 	fileServer := http.FileServerFS(root)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		path := strings.TrimPrefix(r.URL.Path, "/")
+		path := strings.Trim(r.URL.Path, "/")
 		if path == "" {
 			path = "index.html"
 		}
 
-		if f, err := root.Open(path); err == nil {
-			_ = f.Close()
-			fileServer.ServeHTTP(w, r)
-			return
+		// Real files, and directories with an index.html (the plain-HTML decks
+		// under /decks/); never a directory listing.
+		if info, err := fs.Stat(root, path); err == nil {
+			if !info.IsDir() {
+				fileServer.ServeHTTP(w, r)
+				return
+			}
+			if _, err := fs.Stat(root, path+"/index.html"); err == nil {
+				fileServer.ServeHTTP(w, r)
+				return
+			}
 		}
 
 		// SPA fallback for client routes.

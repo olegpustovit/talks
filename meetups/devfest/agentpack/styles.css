@@ -1,0 +1,265 @@
+/* Only tokens from tokens.css: type --t1…--t6, space --s1…--s6, paper, ink, two greys, one accent, three strokes, one dash. */
+*, *::before, *::after { box-sizing: border-box; border-radius: 0 !important }
+html { scroll-snap-type: y mandatory; scrollbar-width: none; background: var(--paper); overscroll-behavior: none }
+html::-webkit-scrollbar { display: none }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 var(--t3)/1.35 var(--font); -webkit-font-smoothing: antialiased; overflow-x: hidden }
+:focus-visible { outline: var(--w3) solid var(--ink); outline-offset: 3px }
+a, button { color: inherit; font: inherit; touch-action: manipulation }
+button { cursor: pointer }
+h1, h2, p, ol, figure { margin: 0; padding: 0 }
+ol { list-style: none }
+b { font-weight: 700 }
+i, em { font-style: normal }
+code { font-family: var(--font-mono); font-size: 1em }
+
+.slide { height: 100svh; position: relative; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always }
+.stage { position: absolute; left: 50%; top: 50%; width: 1440px; height: 900px; translate: -50% -50%; scale: var(--k, 1) }
+.n { position: absolute; left: var(--x); top: var(--y); translate: calc(-50% - var(--mx, 0) * var(--p, 0px)) calc(-50% - var(--my, 0) * var(--p, 0px)); transition: opacity .45s var(--ease), visibility .45s }
+.hid { opacity: 0 !important; visibility: hidden }
+
+/* ── the poster ── */
+.frame { position: absolute; inset: var(--s3); border: var(--w1) solid var(--ink); pointer-events: none }
+.frame i { position: absolute; width: var(--s3); height: var(--s3); translate: -50% -50%; background: linear-gradient(var(--ink) 0 0) center / 100% var(--w1) no-repeat, linear-gradient(var(--ink) 0 0) center / var(--w1) 100% no-repeat }
+.frame i:nth-child(1) { left: 0; top: 0 } .frame i:nth-child(2) { left: 100%; top: 0 } .frame i:nth-child(3) { left: 0; top: 100% } .frame i:nth-child(4) { left: 100%; top: 100% }
+.brand { position: absolute; left: var(--m); top: var(--s6); display: flex; align-items: baseline; gap: var(--s2) }
+.brand b { font-size: var(--t3); letter-spacing: -.02em }
+.brand span, .code span, .inset figcaption { font-size: var(--t1); text-transform: uppercase; letter-spacing: .12em; color: var(--grey-1) }
+.brand span { padding-left: var(--s2); border-left: var(--w2) solid var(--ink) }
+.numeral { position: absolute; right: var(--m); top: var(--s6); font-size: var(--t6); font-weight: 700; line-height: .74; letter-spacing: -.05em; font-variant-numeric: tabular-nums }
+.code { position: absolute; right: var(--m); top: 152px; display: flex; flex-direction: column; align-items: flex-end; gap: var(--s1) }
+.bars { width: 116px; height: 24px; fill: var(--ink) }
+.head { position: absolute; z-index: 2; left: var(--m); top: 100px; width: 860px }
+h2 { font-size: var(--t5); line-height: 1.04; letter-spacing: -.025em; font-weight: 700; text-wrap: balance }
+.lead { margin-top: var(--s2); max-width: 640px; font-size: var(--t3); color: var(--grey-1); text-wrap: pretty }
+.lead code { color: var(--ink) }
+.stack-text { display: grid }
+.stack-text > * { grid-area: 1 / 1; align-self: start; transition: opacity .35s var(--ease), visibility .35s }
+.head > * { transform: translateY(var(--s2)); transition: opacity .4s var(--ease), transform .6s var(--ease) }
+.head > :not(.hid) { opacity: 0 }
+.on .head > :not(.hid) { opacity: 1; transform: none }
+
+/* numbered parts and their legend */
+.num { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; border: var(--w2) solid var(--ink); background: var(--paper); font-size: var(--t2); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums }
+.num.big { width: 32px; height: 32px; font-size: var(--t3) }
+.n.num { display: grid; z-index: 1 }
+.legend { position: absolute; left: var(--m); right: 176px; top: 784px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: var(--s3) }
+.legend li { display: flex; gap: var(--s1); padding-top: var(--s2); border-top: var(--w2) solid var(--ink); transition: opacity .4s }
+.legend p { display: flex; flex-direction: column; min-width: 0; font-size: var(--t2); line-height: 1.3 }
+.legend span { color: var(--grey-1) }
+.legend li.hot { border-top-color: var(--ink); box-shadow: inset 0 var(--s1) 0 -4px var(--ink) }
+.legend li.hot .num { background: var(--ink); color: var(--paper) }
+
+/* leader lines and links */
+.links { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--ink); stroke-width: var(--w2) }
+.links path { transition: opacity .45s var(--ease) }
+.links .leader { stroke-width: var(--w1) }
+.links .dot { fill: var(--ink); stroke: none }
+.links .flow { stroke-dasharray: var(--dash); animation: flow 1s linear infinite }
+.links .wire { stroke-width: var(--w1); stroke-dasharray: var(--dash); stroke: var(--grey-2) }
+.links path.down { opacity: .3; animation: none; stroke-dasharray: 1 7 }
+@keyframes flow { to { stroke-dashoffset: -8 } }
+
+i[data-marks] { display: inline-flex; flex: none }
+.svc { display: inline-block; width: 1em; height: 1em; flex: none; fill: currentColor }
+i[data-marks] > .svc { font-size: inherit }
+
+/* line drawings: viewBox × scale; names live in the legend, only a state note sits under a machine */
+.mach svg { display: block; color: var(--ink); overflow: visible; transition: opacity .45s }
+.mach .note { position: absolute; top: calc(100% + var(--s1)); left: 50%; translate: -50% 0; padding: 0 var(--s1); background: var(--paper); font-size: var(--t2); line-height: 1.3; color: var(--grey-1); white-space: nowrap }
+.mach.down svg { opacity: .3 }
+.cross { position: absolute; left: 50%; top: 50%; width: calc(3 * var(--s3)); height: calc(3 * var(--s3)); translate: -50% -50%; opacity: 0; scale: 1.6; transition: opacity .2s, scale .4s var(--ease);
+  background: linear-gradient(45deg, transparent calc(50% - var(--s1) / 2), var(--accent) 0 calc(50% + var(--s1) / 2), transparent 0), linear-gradient(-45deg, transparent calc(50% - var(--s1) / 2), var(--accent) 0 calc(50% + var(--s1) / 2), transparent 0) }
+.mach.down .cross { opacity: 1; scale: 1 }
+.assembly [data-lift] { transition: transform .9s var(--ease) }
+.assembly .post { transition: opacity .3s .5s }
+.pin { width: 0; height: 0 }
+.links.over { z-index: 1; pointer-events: none }
+
+/* 001 */
+.part { display: flex; flex-direction: column; align-items: center; gap: var(--s1); --p: 12px; opacity: 0; scale: 1.2; transition: opacity .5s var(--ease) var(--d), scale .8s var(--ease) var(--d) }
+.part div { position: relative; display: grid; place-items: center; width: 96px; height: 96px; background: var(--paper); border: var(--w3) solid var(--ink); font-size: calc(2 * var(--s3)) }
+.part .num { position: absolute; left: calc(-1 * var(--s1)); top: calc(-1 * var(--s1)) }
+.part b { font-size: var(--t3); white-space: nowrap; background: var(--paper); padding: 0 var(--s1) }
+.svc { display: flex; align-items: center; gap: var(--s1); padding: var(--s1); background: var(--paper); font-size: var(--t3); white-space: nowrap; --p: 5px; opacity: 0; transition: opacity .5s var(--ease) var(--d) }
+.svc span { font-size: var(--t2); color: var(--grey-1) }
+.on :is(.part, .svc) { opacity: 1; scale: 1 }
+
+/* 002 */
+.chip, .recv { z-index: 1; display: flex; align-items: center; gap: var(--s2); width: 288px; height: 56px; padding: 0 var(--s2); background: var(--paper); border: var(--w2) solid var(--ink); font-size: var(--t4); white-space: nowrap }
+.chip b, .recv b { font-size: var(--t3) }
+.agg { z-index: 1; width: 264px; padding: var(--s3) var(--s2); text-align: center; background: var(--ink); color: var(--paper); font-size: var(--t2) }
+.agg b { display: block; font-size: var(--t3) }
+.count p { display: flex; flex-direction: column; align-items: center; white-space: nowrap }
+.count b { font-size: var(--t6); line-height: .9; letter-spacing: -.05em; color: var(--accent); font-variant-numeric: tabular-nums }
+.count span { margin-top: var(--s2); padding-top: var(--s1); border-top: var(--w2) solid var(--ink); font-size: var(--t3) }
+
+/* 003 */
+.orch .head { width: 640px }
+.orch h2 { max-width: 560px }
+.name { margin-top: 112px; font-size: var(--t6); line-height: 1; letter-spacing: -.055em; font-weight: 700 }
+.orch .lead { max-width: 460px }
+.orch:not(.b1) .assembly .post, .packs:not(.b1) .assembly .post { opacity: 0; transition: none }
+.orch:not(.b1) .assembly [data-lift], .packs:not(.b1) .assembly [data-lift] { transform: translateY(var(--lift)) }
+
+/* 004 */
+.recv { width: 264px; height: 48px; font-size: var(--t4) }
+.recv em { margin-left: auto; font-size: var(--t3); font-weight: 700; transition: opacity .3s .4s }
+.links .dot.in { fill: var(--accent) }
+.packs:not(.b2) .recv { border-color: var(--grey-2); color: var(--grey-1) }
+
+/* 005: the clients stand on one ground; after the crash their links stay, dimmed */
+.ground { width: 1040px; height: 0; border-top: var(--w2) solid var(--ink) }
+.server .links path.down { opacity: .5; stroke-dasharray: var(--dash) }
+
+/* 006: a drawing's box cuts the links, so none runs through a gap in the art */
+.mesh .mach { background: var(--paper) }
+.mesh .mach .note.above { top: auto; bottom: calc(100% + var(--s1)) }
+
+/* 007, 008: inset detail boxes hold the real UI: a thin frame, a meta caption, the crop */
+.inset { z-index: 2; width: var(--w); padding: var(--s1); background: var(--paper); border: var(--w2) solid var(--ink) }
+.inset figcaption { display: flex; align-items: center; gap: var(--s1); height: var(--s3); padding-bottom: var(--s1) }
+.inset img { display: block; width: 100% }
+.chat .corner { position: absolute; right: 0; top: 0; translate: 50% -50% }
+.chat div { display: grid }
+.chat img { grid-area: 1 / 1; transition: opacity .4s }
+
+/* demos: a viewport onto captures of the real app. Per beat the camera layer pans and zooms (demos.js);
+   after a click the view changes just behind the ring */
+.screen { position: relative; height: 498px; overflow: hidden }
+.cam { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 800 / 420; transform-origin: 0 0; transition: transform .6s var(--ease) }
+.cam picture, .cam img { position: absolute; inset: 0; width: 100%; height: 100% }
+.cam [data-at] { transition: opacity 0s, visibility 0s }
+/* only the target reads: the rest of the capture is veiled, and cut edges fade into paper */
+.spot { position: absolute; z-index: 1; pointer-events: none; --veil: color-mix(in srgb, var(--paper) 84%, transparent); box-shadow: 0 0 calc(8px / var(--z, 1)) 100vmax var(--veil); transition: left .6s var(--ease), top .6s var(--ease), width .6s var(--ease), height .6s var(--ease), box-shadow .6s var(--ease) }
+.spot.solid { --veil: var(--paper) }
+.screen::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background:
+  linear-gradient(to right, var(--paper), transparent) left / var(--fl, 0) 100%, linear-gradient(to left, var(--paper), transparent) right / var(--fr, 0) 100%,
+  linear-gradient(to bottom, var(--paper), transparent) top / 100% var(--ft, 0), linear-gradient(to top, var(--paper), transparent) bottom / 100% var(--fb, 0); background-repeat: no-repeat }
+.screen.clicked .cam, .screen.clicked .mark, .screen.clicked .spot { transition-delay: .25s }
+.screen.clicked .cam [data-at]:not(.hid) { transition-delay: .25s }
+/* zero-size anchors on a point of the capture, scaled back so they keep their size at any zoom */
+.mark, .ring { position: absolute; z-index: 2; width: 0; height: 0; scale: calc(1 / var(--z, 1)); pointer-events: none }
+.mark { transition: left .6s var(--ease), top .6s var(--ease), scale .6s var(--ease) }
+.mark > * { position: absolute }
+.mark .arrow { left: -2px; top: -2px; width: 28px; height: 41px; overflow: visible; fill: var(--ink); stroke: #fff; stroke-width: 1.5px; z-index: 1 }
+.mark .tie { left: 0; top: 0; width: 1px; height: 1px; overflow: visible; stroke: var(--ink); stroke-width: var(--w3) }
+.mark .num { left: var(--bx); top: var(--by); translate: -50% -50% }
+.mark.bare .num, .mark.bare .tie { visibility: hidden }
+.ring::after { content: ''; position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border: var(--w3) solid var(--accent); border-radius: 50% !important; opacity: 0 }
+.ring.go::after { animation: click .45s var(--ease) }
+@keyframes click { from { opacity: 1; scale: .2 } to { opacity: 0; scale: 1.2 } }
+
+/* 009 */
+.cta, .qr { position: absolute; bottom: calc(900px - var(--base)) }
+.cta { left: var(--m) }
+.cta .name { margin: 0 }
+.qr { right: var(--m) }
+#qr, #qr svg { display: block; width: 416px; height: 416px }
+#qr svg { width: 100%; height: 100% }
+#qr rect { fill: var(--paper) }
+#qr path { fill: var(--ink) }
+#qr-url { display: block; margin-top: var(--s3); padding-top: var(--s2); border-top: var(--w2) solid var(--ink); font-size: var(--t4); font-weight: 700; letter-spacing: -.01em; text-decoration: none; white-space: nowrap }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+
+.transport { position: fixed; z-index: 5; right: 36px; bottom: 36px; display: flex; align-items: center; background: var(--paper) }
+.transport button { width: 28px; height: 28px; display: grid; place-items: center; border: 0; background: none }
+.transport button:hover { background: var(--grey-2) }
+.transport button[hidden] { display: none }
+.transport button:disabled { opacity: .25; cursor: default }
+.transport svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: var(--w3) }
+.transport output { font-size: var(--t1); min-width: 5ch; text-align: center; font-variant-numeric: tabular-nums }
+
+@media (max-width: 700px) and (orientation: portrait) {
+  :root { --t1: 16px; --t2: 20px; --t3: 26px; --t4: 36px; --t5: 56px; --t6: 112px; --m: 48px }
+  .stage { width: 750px; height: 1500px }
+  .n { left: var(--px, var(--x)); top: var(--py, var(--y)) }
+  .brand { flex-direction: column; gap: var(--s1); top: 64px }
+  .brand span { padding: 0; border: 0; max-width: 340px }
+  .numeral { top: 64px }
+  .code { top: 160px }
+  .head, .orch .head { left: var(--m); top: 210px; width: 654px }
+  .num { width: 30px; height: 30px } .num.big { width: 44px; height: 44px }
+  .legend { right: var(--m); top: auto; bottom: 120px; grid-auto-flow: row; grid-template-columns: 1fr 1fr; gap: var(--s1) var(--s3) }
+  .part div { width: 120px; height: 120px; font-size: var(--t5) }
+  .part b { font-size: var(--t2) }
+  .part .num { left: calc(-1 * var(--s2)); top: calc(-1 * var(--s2)) }
+  .cloud .legend { display: none }
+  .chip { width: 270px; height: 72px; font-size: var(--t3) }
+  .chip b { font-size: var(--t2) }
+  .agg { width: 330px }
+  .name { margin-top: 24px }
+  .recv { width: 250px; height: 64px; font-size: var(--t3); gap: var(--s1) }
+  .recv b { font-size: var(--t2) }
+  .inset { width: var(--pw) }
+  .ground { width: 654px }
+  .screen { height: 738px }
+  .cam { aspect-ratio: 390 / 520 }
+  .cta { top: 360px; bottom: auto }
+  .qr { top: 640px; bottom: auto; right: 95px }
+  #qr { width: 560px; height: 560px }
+  .transport { right: 20px; bottom: 16px }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-snap-type: y proximity }
+  *, *::before, *::after { animation: none !important; transition: none !important }
+}
+/* 012 · live demo: three stations on one line, joined by the dashed rule */
+.live .head h2 { font-size: var(--t6); line-height: .95; letter-spacing: -.04em }
+.chain { position: absolute; left: var(--m); right: var(--m); top: 460px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s6); counter-reset: s }
+.chain li { position: relative; display: flex; flex-direction: column; gap: var(--s1); padding-top: var(--s3); border-top: var(--w2) solid var(--ink) }
+.chain li + li::before { content: ''; position: absolute; left: calc(-1 * var(--s6)); width: var(--s6); top: 0; border-top: var(--w1) dashed var(--ink) }
+.chain .num { position: absolute; top: calc(-1 * var(--s3) / 2 - 1px); left: 0; background: var(--paper) }
+.chain .big { display: flex; align-items: center; gap: var(--s3); height: var(--t6); font-size: var(--t6); margin: var(--s3) 0 var(--s2) }
+.chain li:last-child .big { font-size: var(--t5) }
+.chain .word { font-size: var(--t5); font-weight: 700; letter-spacing: -.03em }
+.chain b { font-size: var(--t4); line-height: 1.1 }
+.chain b + span { font-size: var(--t3); color: var(--grey-1) }
+
+/* 013 · parts catalogue: five jobs × three parts on one grid. Every column shares the same badge
+   track, every row shares its height (subgrid), and the command sits on the row's baseline. */
+.catalog { --badge: 26px; position: absolute; left: var(--m); right: var(--m); top: 292px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: auto repeat(3, 1fr); column-gap: var(--s3); height: 496px }
+.catalog .group { display: grid; grid-row: span 4; grid-template-rows: subgrid; opacity: 0; transform: translateY(var(--s2)); transition: opacity .5s var(--ease) var(--d), transform .8s var(--ease) var(--d) }
+.on .catalog .group { opacity: 1; transform: none }
+.catalog ol { display: contents }
+.catalog h3, .catalog li { display: grid; grid-template-columns: var(--badge) minmax(0, 1fr); column-gap: var(--s1) }
+.catalog h3 { align-items: baseline; margin: 0; padding-bottom: var(--s1); border-bottom: var(--w3) solid var(--ink); font-size: var(--t3); font-weight: 700; letter-spacing: -.01em }
+.catalog h3 span { font-size: var(--t1); font-weight: 400; letter-spacing: .12em; color: var(--grey-1) }
+.catalog li { align-items: start; padding: var(--s2) 0 var(--s2) }
+.catalog li + li { border-top: var(--w2) solid var(--grey-2) }
+.catalog .num { width: var(--badge); height: 20px; margin-top: 1px }
+.catalog p { display: flex; flex-direction: column; height: 100%; min-width: 0; font-size: var(--t2); line-height: 1.3 }
+.catalog b { font-size: var(--t3); line-height: 1.15; letter-spacing: -.01em; margin-bottom: 4px }
+.catalog span { color: var(--grey-1); text-wrap: pretty }
+.catalog code { margin-top: auto; padding-top: var(--s1); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+@media (max-width: 700px) and (orientation: portrait) {
+  .catalog { --badge: 34px; top: 420px; height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: var(--s3) }
+  .catalog .group { display: block; grid-row: auto }
+  .catalog ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s2) }
+  .catalog li { grid-template-columns: var(--badge) minmax(0, 1fr); padding: var(--s1) 0 0 }
+  .catalog li + li { border-top: 0 }
+  .catalog .num { height: 30px; margin-top: 0 }
+  .catalog p { font-size: var(--t1) }
+  .catalog b { font-size: var(--t2) }
+  .catalog code { display: none }
+}
+
+/* ── talks repo additions: the design-system sheet ("/") and the ?print layout ── */
+#sheet { position: fixed; inset: 0; z-index: 10; background: var(--paper); visibility: hidden; transform: translateY(100%); transition: transform .5s var(--ease), visibility 0s .5s }
+#sheet iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--paper) }
+.ds-open #sheet { visibility: visible; transform: none; transition: transform .5s var(--ease) }
+@media (prefers-reduced-motion: reduce) { #sheet, .ds-open #sheet { transition: none } }
+
+/* ?print: every slide in its final state, one per page, no clicker chrome */
+html.print { scroll-snap-type: none; overflow: auto }
+html.print body { overflow: visible }
+html.print .slide { height: calc(900px * var(--k, 1)); break-after: page; page-break-after: always; break-inside: avoid }
+html.print .transport, html.print #sheet { display: none }
+html.print *, html.print *::before, html.print *::after { transition: none !important; animation: none !important }
+@media (max-width: 700px) and (orientation: portrait) { html.print .slide { height: calc(1500px * var(--k, 1)) } }
+@media print {
+  @page { size: 1440px 900px; margin: 0 }
+  :root { --k: 1 !important }
+  html, body { scroll-snap-type: none; overflow: visible; print-color-adjust: exact; -webkit-print-color-adjust: exact }
+  .slide { height: 900px !important; break-after: page; page-break-after: always }
+  .transport, #sheet { display: none !important }
+}

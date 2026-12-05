@@ -8,11 +8,22 @@ export type TalkEntry = {
   title: string;
   event?: string;
   summary: string;
-  component: ComponentType;
-};
+} & (
+  | { component: ComponentType; href?: never }
+  /** A plain-HTML deck published as-is (see STATIC_DECKS in vite.config.ts). */
+  | { href: string; component?: never }
+);
 
 /** Talks listed on the site index. Add a row here when scaffolding a new deck. */
 export const talks: TalkEntry[] = [
+  {
+    slug: "agentpack",
+    title: "agentpack: one place for all my coding agents",
+    event: "DevFest 2026",
+    summary:
+      "Seven coding CLIs, their logins and MCP sprawl, packages installed once for every agent, sign-in, topology and offline demos, and fifteen more features.",
+    href: "/decks/devfest/agentpack/",
+  },
   {
     slug: "rebuild-the-software-stack",
     title: "What if we rebuilt the software stack?",

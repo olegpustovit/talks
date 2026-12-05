@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { talkBySlug } from "./talks/registry";
 
@@ -5,9 +6,16 @@ export function TalkPage() {
   const { slug = "" } = useParams();
   const talk = talkBySlug(slug);
 
+  const href = talk?.href;
+  // Plain-HTML decks live outside the React app; /t/<slug> forwards there.
+  useEffect(() => {
+    if (href) window.location.replace(href + window.location.hash);
+  }, [href]);
+
   if (!talk) {
     return <Navigate to="/" replace />;
   }
+  if (!talk.component) return null;
 
   const Deck = talk.component;
 

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>agentpack: design system</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:76px}
+body{margin:0;color:var(--ink);font:400 var(--t3)/1.45 var(--font);-webkit-font-smoothing:antialiased;background:var(--paper)}
+h1,h2,h3,p,figure,ul,dl,dd{margin:0;padding:0}
+ul{list-style:none}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.wrap{max-width:1320px;margin-inline:auto;padding-inline:clamp(18px,4vw,60px)}
+h1,h2,h3{font-family:var(--font);font-weight:700;letter-spacing:-.028em;text-wrap:balance}
+h1{font-size:min(160px,17vw);line-height:.9;font-weight:700;letter-spacing:-.05em}
+h2{font-size:min(var(--t5),11vw);line-height:1;margin-bottom:36px}
+h3{font-weight:700;font-size:30px;line-height:1.1}
+code{font-family:var(--font-mono);font-size:var(--t3)}
+.lead{max-width:60ch;margin-top:22px;font:500 var(--t4)/1.4 var(--font);color:var(--grey-1)}
+.box{background:var(--paper);border:var(--w3) solid var(--ink);min-width:0}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:0 16px;border:0;background:var(--ink);color:var(--paper);font:600 16px var(--font);white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.btn kbd{font:400 13px var(--font);opacity:.7}
+
+header{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1.5px solid var(--ink)}
+header .wrap{display:flex;align-items:center;gap:24px;min-height:62px}
+.brand{font:700 18px var(--font);letter-spacing:-.02em}
+nav{display:flex;gap:18px;margin-right:auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+nav a{padding-block:8px;font:400 16px var(--font);text-decoration:none;color:var(--grey-1)}
+nav a:hover{color:var(--ink);text-decoration:underline}
+
+.intro{padding-block:72px}
+section{padding-block:72px;border-top:1.5px solid var(--ink)}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;margin-top:40px}
+.rules li{padding-block:17px;border-top:1.5px solid var(--ink);font-size:20px;color:var(--grey-1);overflow-wrap:anywhere}
+.rules b{display:block;margin-bottom:4px;color:var(--ink);font:700 24px/1.1 var(--font)}
+.grid12{position:relative;aspect-ratio:1440/900;background:var(--paper);border:var(--w3) solid var(--ink);overflow:hidden}
+.grid12 div{position:absolute;inset:0 5.56%;display:grid;grid-template-columns:repeat(12,1fr);gap:1.4%}
+.grid12 i{background:var(--grey-2);opacity:.35}
+.grid12 p{position:absolute;left:5.56%;right:5.56%;padding:6px 10px;border:1.5px dashed var(--ink);font:500 clamp(11px,1.4vw,16px) var(--font)}
+.devices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;align-items:end}
+.devices img{display:block;width:100%;height:150px;object-fit:contain}
+.devices figcaption,.icons figcaption{margin-top:10px;font:14px var(--font);text-align:center}
+.icons{display:flex;flex-wrap:wrap;gap:26px 32px}
+.icons figure{font-size:40px;text-align:center;min-width:90px}
+.svc{display:inline-block;width:1.15em;height:1.15em;fill:currentColor}
+.svc.mono{display:inline-grid;place-items:center;border:1.5px solid currentColor;font:700 .72em/1 var(--font-mono);font-style:normal}
+
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px}
+.swatches i{display:block;height:84px;border-bottom:1px solid var(--ink)}
+.swatches figcaption{padding:10px 12px;font:14px/1.6 var(--font);overflow-wrap:anywhere}
+.swatches span{display:block;color:var(--grey-1)}
+
+.type{display:grid;grid-template-columns:250px minmax(0,1fr);gap:8px 24px;align-items:baseline;padding-block:22px;border-top:1px solid var(--grey-2)}
+.type .meta{font:14px/1.6 var(--font);color:var(--grey-1)}
+
+.surfaces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
+.surfaces figure{padding:26px;min-height:140px;font:15px/1.6 var(--font)}
+.states{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+.frags{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;align-items:start}
+.frags figure{min-width:0}
+.frags figcaption{margin-top:18px;font:14px/1.6 var(--font);color:var(--grey-1)}
+.frags img{display:block;width:100%;border:var(--w3) solid var(--ink)}
+
+@media (max-width:900px){
+  .rules,.surfaces,.frags,.type{grid-template-columns:minmax(0,1fr)}
+  .devices{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .intro,section{padding-block:48px}
+}
+@media (max-width:700px){
+  html{scroll-padding-top:112px}
+  header .wrap{flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding-top:10px}
+  nav{order:3;flex-basis:100%}
+  .frags .frag{font-size:17px}
+  .frags .frag :is(.f-sub,.f-pill,.f-chip){font-size:15px}
+  .frags .frag :is(.f-title,.f-sub){white-space:normal}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before{animation:none!important}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="brand">agentpack</span>
+  <nav aria-label="Sections"><a href="#colour">Colour</a><a href="#type">Type</a><a href="#grid">Poster</a><a href="#space">Space</a><a href="#devices">Devices</a><a href="#icons">Icons</a><a href="#fragments">Real UI</a><a href="#copy">Copy</a></nav>
+  <button class="btn" id="close" type="button">Back to deck <kbd>esc</kbd></button>
+</div></header>
+
+<main class="wrap">
+<div class="intro">
+  <h1>agentpack</h1>
+  <p class="lead">Design system. Every slide is a technical poster on a 1440 × 900 stage (750 × 1500 on a phone). It uses only the values in <code>tokens.css</code>.</p>
+  <p class="lead">→ space, clicker or tap: next step. ←: step back. F: fullscreen. /: this page.</p>
+</div>
+
+<section id="colour">
+  <h2>Colour</h2>
+  <div class="swatches" id="swatches"></div>
+  <ul class="rules"><li><b>Paper and ink</b>Everything is drawn in ink on light grey paper.</li><li><b>Two greys</b>grey-1 for secondary text, grey-2 for faint links and waiting states.</li><li><b>One accent</b>Orange marks the one thing that matters on a slide: the count, the dead machine, the incoming package.</li></ul>
+</section>
+
+<section id="type">
+  <h2>Type</h2>
+  <div id="scale"></div>
+  <ul class="rules"><li><b>Helvetica</b>One family, weights 400 and 700. Nothing is downloaded.</li><li><b>Six steps</b>t1 meta, t2 legend, t3 lead and labels, t4 marks, t5 headline, t6 numeral. Phones re-map the same six.</li><li><b>Monospace</b>Only for real commands.</li></ul>
+</section>
+
+<section id="grid">
+  <h2>The poster</h2>
+  <div class="grid12" role="img" aria-label="Poster layout: wordmark and headline top left, section numeral top right, figure in the middle, numbered legend at the bottom">
+    <div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <p style="top:5%;height:30%;right:22%">wordmark | model line, headline, lead</p><p style="top:5%;height:19%;left:80%">001</p><p style="top:37%;height:48%">figure: assembly, leader lines, inset detail</p><p style="top:86%;height:9%">① numbered legend</p>
+  </div>
+  <ul class="rules"><li><b>Grid</b>64 px margins, 12 columns, 24 px gutters; drawings sit in one box on a shared baseline. Used for placement, never drawn on a slide.</li><li><b>Frame</b>Hairline frame, registration crosses, section numeral and a barcode.</li><li><b>Parts</b>Square numbered markers on the drawing match the legend underneath. UI goes in inset detail boxes.</li></ul>
+</section>
+
+<section id="space">
+  <h2>Space and stroke</h2>
+  <div class="surfaces">
+    <figure style="border:var(--w3) solid var(--ink)">Space<br>8 px base: s1 8, s2 16, s3 24, s6 48, m 64</figure>
+    <figure style="border-top:var(--w1) solid var(--ink);border-bottom:var(--w2) solid var(--ink)">Stroke<br>w1 .75 leaders and frame<br>w2 1 rules and links<br>w3 1.5 boxes</figure>
+    <figure><svg width="100%" height="8" aria-hidden="true"><path d="M0 4H1000" stroke="#121212" stroke-dasharray="4 4"/></svg><br>One dash: 4 4, for live links and assembly guides</figure>
+  </div>
+  <ul class="rules"><li><b>Square</b>No rounded corners, no tilts, no shadows on slides.</li><li><b>Beats</b>Every change waits for the clicker and holds.</li><li><b>Depth</b>Layered assemblies and a few pixels of pointer parallax.</li></ul>
+</section>
+
+<section id="devices">
+  <h2>Machines are line drawings.</h2>
+  <div class="devices"><figure><img src="art/laptop.svg" alt="Line drawing: laptop"><figcaption>laptop</figcaption></figure><figure><img src="art/desktop.svg" alt="Line drawing: desktop"><figcaption>desktop</figcaption></figure><figure><img src="art/home-server.svg" alt="Line drawing: home-server"><figcaption>home-server</figcaption></figure><figure><img src="art/cloud-vm.svg" alt="Line drawing: cloud-vm"><figcaption>cloud-vm</figcaption></figure><figure><img src="art/phone.svg" alt="Line drawing: phone"><figcaption>phone</figcaption></figure><figure><img src="art/stack.svg" alt="Exploded drawing: machines, sign-ins, MCP access and agents"><figcaption>agentpack</figcaption></figure><figure><img src="art/package.svg" alt="Exploded drawing: a package with five kinds of parts"><figcaption>package</figcaption></figure></div>
+  <ul class="rules"><li><b>One angle</b>Every drawing uses the same isometric camera.</li><li><b>One scale</b>Size is viewBox times a factor, so detail and stroke weight match.</li><li><b>Labels</b>A numbered badge with a leader on the drawing; the name is in the legend, said once.</li></ul>
+</section>
+
+<section id="icons">
+  <h2>I use each service's own mark.</h2>
+  <div class="icons" id="marks"></div>
+  <ul class="rules"><li><b>Monochrome</b>Marks are drawn in ink at text size.</li><li><b>No mark</b>I use a square monogram tile.</li><li><b>With a name</b>A mark sits next to a name or in a labelled row.</li></ul>
+</section>
+
+<section id="fragments">
+  <h2>Real UI, only as proof</h2>
+  <div class="frags">
+    <figure><img src="ui/crops/move.png" alt="Move to another machine dialog"><figcaption>ui/crops/move.png</figcaption></figure>
+    <figure><img src="ui/crops/approve.png" alt="Permission card"><figcaption>ui/crops/approve.png</figcaption></figure>
+    <figure><img src="ui/crops/spawn-chat-wait.png" alt="Chat with two running helpers"><figcaption>ui/crops/spawn-chat-wait.png</figcaption></figure>
+    <figure><img src="ui/crops/spawn-chat-done.png" alt="Chat with two finished helpers"><figcaption>ui/crops/spawn-chat-done.png</figcaption></figure>
+  </div>
+  <ul class="rules"><li><b>Crops</b>Zoomed pieces of the app. No full-app screenshots, no video.</li><li><b>Cast</b>laptop, desktop, home-server, cloud-vm, and the phone as the viewer.</li><li><b>Inset</b>A thin frame, a small caption and a leader line to the machine it belongs to.</li></ul>
+</section>
+
+<section id="copy">
+  <h2>I write the way I'd say it.</h2>
+  <ul class="rules" style="margin-top:0"><li><b>Full sentences</b>I use a subject and a verb. If I wouldn't say it to a developer friend, I rewrite it.</li><li><b>My point of view</b>"Use two of them and you’re logging in all day." No slogans, triads or colon taglines.</li><li><b>Concrete</b>I give numbers and names: agentpack, laptop, cloud-vm. The command is ap.</li></ul>
+</section>
+</main>
+
+<script type="module">
+import { icon } from './icons.js';
+for (const n of ['Claude Code', 'Codex', 'Cursor', 'OpenCode', 'Grok', 'Antigravity', 'Oh My Pi', 'Linear', 'Notion', 'Sentry', 'GitHub']) {
+  const f = document.createElement('figure');
+  f.innerHTML = icon(n) + '<figcaption>' + n + '</figcaption>';
+  document.querySelector('#marks').append(f);
+}
+const $ = s => document.querySelector(s);
+const css = getComputedStyle(document.documentElement);
+const val = n => css.getPropertyValue(n).trim();
+const el = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; n.textContent = text; return n; };
+
+for (const n of ['paper', 'ink', 'grey-1', 'grey-2', 'accent'].map(n => '--' + n)) {
+  const f = el('figure', 'box', ''), paint = el('i', '', ''), c = el('figcaption', '', n);
+  paint.style.background = 'var(' + n + ')';
+  c.append(el('span', '', val(n)));
+  f.append(paint, c);
+  $('#swatches').append(f);
+}
+
+for (const [use, size, weight, sample] of [
+  ['Numeral, name', '--t6', 700, '001'],
+  ['Headline', '--t5', 700, 'This is what using AI agents looks like now.'],
+  ['Marks, address', '--t4', 700, 'github.com/olegpustovit/agentpack'],
+  ['Lead, labels', '--t3', 400, 'There’s no server in the middle.'],
+  ['Legend, notes', '--t2', 400, 'any of them can drop'],
+  ['Meta', '--t1', 400, 'SEC. 001 / 009'],
+]) {
+  const row = el('div', 'type', ''), s = el('div', '', sample);
+  s.style.font = weight + ' min(var(' + size + '),12vw)/1.1 var(--font)';
+  s.style.overflowWrap = 'anywhere';
+  row.append(el('div', 'meta', use + ' · ' + size + ' ' + val(size)), s);
+  $('#scale').append(row);
+}
+
+// Embedded in the deck the sheet closes; opened alone, return to the deck.
+const back = () => { if (parent !== window) parent.postMessage('ds-close', '*'); else location.href = '../index.html'; };
+$('#close').addEventListener('click', back);
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || (e.key !== 'Escape' && e.key !== '/')) return;
+  e.preventDefault();
+  back();
+});
+</script>
+</body>
+</html>

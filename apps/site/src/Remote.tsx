@@ -158,7 +158,7 @@ function UpNextLabel({ deck }: { deck: DeckState | null }) {
  */
 function NextPreview({ deck }: { deck: DeckState | null }) {
   const talk = deck ? talks.find((t) => t.title === deck.talk) : undefined;
-  if (!deck || !talk) return <div className="aspect-video w-full bg-black/30" />;
+  if (!deck || !talk?.component) return <div className="aspect-video w-full bg-black/30" />;
   const last = deck.step >= deck.steps;
   const target = last ? { index: Math.min(deck.index + 1, deck.count - 1), step: 0 } : { index: deck.index, step: deck.step + 1 };
   const Talk = talk.component;
